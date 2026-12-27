@@ -4,40 +4,47 @@
 #include "MotorSimulator.h"
 #include "FaultDetector.h"
 #include<vector>
+#include "ScenarioLoader.h"
+#include "DriveRuntime.h"
 
 using namespace std;
 
 
-int main(){
-    DriveController drive;
-    MotorSimulatior motor;
-    telemetry data;
-    FaultDetector detector;
-    vector<FaultCode> v;
-
-    drive.start();
-    for (int i=0;i<30;i++){
-        motor.step(drive.getState_());
-        data=motor.getTelemetry();
-        v=detector.detect(data);
-        cout<<"\ntick : "<<data.tick<<"----Temperature : "<<data.temperatureC;
-        if(!v.empty()){
-            drive.reportFault();
-            cout<<"\nFault detected\n";
-            break;
-        };
+int main(int argc,char* argv[]){
+    
+    if(argc!=2){
+        cerr<<"provide a filename\n";
+        return 1;
     };
-    assert(drive.getState_()==DriveState::Faulted);
 
+    try{
+        auto scenario=ScenarioLoader::load(argv[1]);
+        std::cout << "DriveGuard - Scenario Runner\n\n";
+        std::cout << "Loaded measurements: "<< scenario.size() << "\n\n";
+        DriveRuntime runtime(make_unique<ScenarioSource>(scenario));
+        if (!runtime.start()) {
+            cerr << "Cannot start drive\n";
+            return 1;
+        };
+        for (size_t i = 0; i < scenario.size(); ++i) {
 
+            runtime.step();
 
+            auto data = runtime.getTelemetry();
 
-
-
-
-
-
-
-
-    return 0;
+            cout << "Tick: " << data.tick
+                      << " | RPM: " << data.speedRpm
+                      << " | Current: " << data.currentA
+                      << " | Temp: " << data.temperatureC
+                      << '\n';
+        };
+        cout << "\nScenario execution completed\n";
+        cout << "Recorded fault events: "<< runtime.getFaultHistory().size()<< '\n';
+        return  0;
+        
+    }
+    catch(const exception& error){
+        cerr<<error.what()<<'\n';
+        return 1;
+    };
 }
