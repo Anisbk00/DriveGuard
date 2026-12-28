@@ -15,9 +15,12 @@ add_library(driveguard_core STATIC
     src/MotorSimulator.cpp
     src/ScenarioLoader.cpp
     src/ScenarioSource.cpp
+    src/TelemetryQueue.cpp
 )
 
 target_include_directories(driveguard_core PUBLIC include)
+
+target_include_directories(driveguard_core PUBLIC Threads::threads)
 
 add_executable(driveguard main.cpp)
 
@@ -25,16 +28,24 @@ target_link_libraries(driveguard PRIVATE driveguard_core)
 
 
 
+
 enable_testing()
 
 find_package(Gtest CONFIG REQUIRED)
 
-add_executable(driveguard_tests tests/DriveControllerTests.cpp tests/RegressionTests.cpp)
+add_executable(driveguard_tests tests/DriveControllerTests.cpp tests/RegressionTests.cpp tests/TelemetryQueueTests.cpp)
 
 target_link_libraries(driveguard_tests PRIVATE driveguard_core GTest::gtest_main)
 
 include(GoogleTest)
 
 gtest_discover_tests(driveguard_tests WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+
+
+find_package(Threads REQUIRED)
+target_include_directories(driveguard_core PUBLIC Threads::Threads)
+
+add_executable(driveguard_threaded threaded_main.cpp)
+target_link_libraries(driveguard_threaded PRIVATE driveguard_core)
 
 
