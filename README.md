@@ -1,58 +1,93 @@
 # DriveGuard
 
-A C++17 project for simulating and validating industrial motor drive behaviour.
+A C++17 project for simulating and validating industrial
+motor drive behaviour.
 
-The project focuses on drive state management, fault
-detection, telemetry processing and scenario-based testing.
+The application processes motor telemetry, detects abnormal
+operating conditions and verifies drive responses through
+automated testing.
 
-## Current implementation
+## Features
 
-- Motor simulation with speed, current and temperature measurements.
+- Motor simulation and telemetry processing.
 - Drive state management.
 - Fault detection and diagnostic event history.
 - Telemetry source abstraction and dependency injection.
-- CSV scenario loading with input validation.
-- Scenario execution through command-line arguments.
-- Exception handling for invalid scenario files.
+- CSV scenario loading and replay.
+- Input validation and exception handling.
+- Automated unit and regression tests.
+- CMake build configuration.
 
 ## Architecture
-
-The project separates telemetry acquisition, drive control
-and fault management into independent components.
 
 | Component | Responsibility |
 |---|---|
 | DriveController | Drive state management |
-| MotorSimulation | Motor telemetry simulation |
+| MotorSimulator | Motor telemetry simulation |
 | ItelemetrySource | Common telemetry interface |
 | ScenarioLoader | CSV parsing and validation |
-| ScenarioSource | Recorded scenario replay |
+| ScenarioSource | Scenario replay |
 | FaultDetector | Fault detection |
 | FaultManager | Fault management and history |
 | DriveRuntime | Component coordination |
 
-## Running a scenario
+## Build
 
-After compilation, provide the scenario filename
-as a command-line argument:
+Requirements: C++17 compiler, CMake 3.20 or later,
+Ninja and GoogleTest.
 
 ```bash
-driveguard.exe scenarios/normal.csv
-driveguard.exe scenarios/overcurrent.csv
-driveguard.exe scenarios/overtemperature.csv
+cmake -S . -B build -G Ninja
+cmake --build build
 ```
 
-The application processes each measurement and displays
-the corresponding telemetry and recorded fault events.
+## Running scenarios
+
+```bash
+.\build\driveguard.exe scenarios/normal.csv
+.\build\driveguard.exe scenarios/overcurrent.csv
+.\build\driveguard.exe scenarios/overtemperature.csv
+```
+
+The application displays telemetry at each simulation step
+and the number of recorded fault events.
+
+## Automated testing
+
+The test suite uses GoogleTest and CTest.
+
+```bash
+ctest --test-dir build --output-on-failure
+```
+
+### Unit tests
+
+Seven tests cover drive initialization, startup, shutdown,
+invalid state transitions, fault reporting and reset behaviour.
+
+### Regression tests
+
+| Test ID | Scenario | Expected behaviour |
+|---|---|---|
+| DG_001 | Normal operation | No faults, drive remains running |
+| DG_002 | Overcurrent | Fault detected at tick 3 |
+| DG_003 | Overtemperature | Fault detected at tick 4 |
+
+Latest local test result: 10/10 tests passed.
 
 ## Next steps
 
-- Automated unit, integration and system tests.
+- Extend automated test coverage.
 - Python-based test reporting.
 - Continuous integration with GitHub Actions.
-- Interactive monitoring and diagnostics dashboard.
+- Interactive telemetry and diagnostics dashboard.
 - Hardware integration.
 
 ## Technologies
 
-C++17, STL, Git, VS Code.
+C++17, STL, CMake, GoogleTest, CTest, Git.
+
+## Project scope
+
+DriveGuard is a software simulation and validation prototype.
+It is not intended to control real industrial equipment.
