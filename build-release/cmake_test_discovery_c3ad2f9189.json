@@ -1,0 +1,145 @@
+{
+  "tests": 23,
+  "name": "AllTests",
+  "testsuites": [
+    {
+      "name": "PerformanceMonitorTests",
+      "tests": 7,
+      "testsuite": [
+        {
+          "name": "InitiallyEmpty",
+          "file": "C:\/Users\/anisb\/Downloads\/Excercies\/DriveGuard\/tests\/PerformanceTests.cpp",
+          "line": 12
+        },
+        {
+          "name": "CalculatesStatistics",
+          "file": "C:\/Users\/anisb\/Downloads\/Excercies\/DriveGuard\/tests\/PerformanceTests.cpp",
+          "line": 21
+        },
+        {
+          "name": "DetectsOverruns",
+          "file": "C:\/Users\/anisb\/Downloads\/Excercies\/DriveGuard\/tests\/PerformanceTests.cpp",
+          "line": 35
+        },
+        {
+          "name": "ResetPreservesBudget",
+          "file": "C:\/Users\/anisb\/Downloads\/Excercies\/DriveGuard\/tests\/PerformanceTests.cpp",
+          "line": 45
+        },
+        {
+          "name": "AcceptsExactBudget",
+          "file": "C:\/Users\/anisb\/Downloads\/Excercies\/DriveGuard\/tests\/PerformanceTests.cpp",
+          "line": 58
+        },
+        {
+          "name": "RejectsInvalidBudget",
+          "file": "C:\/Users\/anisb\/Downloads\/Excercies\/DriveGuard\/tests\/PerformanceTests.cpp",
+          "line": 66
+        },
+        {
+          "name": "RejectsInvalidDuration",
+          "file": "C:\/Users\/anisb\/Downloads\/Excercies\/DriveGuard\/tests\/PerformanceTests.cpp",
+          "line": 80
+        }
+      ]
+    },
+    {
+      "name": "TelemetryQueueTests",
+      "tests": 6,
+      "testsuite": [
+        {
+          "name": "PushAndPop",
+          "file": "C:\/Users\/anisb\/Downloads\/Excercies\/DriveGuard\/tests\/TelemetryQueueTests.cpp",
+          "line": 13
+        },
+        {
+          "name": "PreservesFIFOOrder",
+          "file": "C:\/Users\/anisb\/Downloads\/Excercies\/DriveGuard\/tests\/TelemetryQueueTests.cpp",
+          "line": 28
+        },
+        {
+          "name": "RejectsPushAfterClose",
+          "file": "C:\/Users\/anisb\/Downloads\/Excercies\/DriveGuard\/tests\/TelemetryQueueTests.cpp",
+          "line": 45
+        },
+        {
+          "name": "ClosedEmptyQueue",
+          "file": "C:\/Users\/anisb\/Downloads\/Excercies\/DriveGuard\/tests\/TelemetryQueueTests.cpp",
+          "line": 56
+        },
+        {
+          "name": "DrainsPendingMeasurements",
+          "file": "C:\/Users\/anisb\/Downloads\/Excercies\/DriveGuard\/tests\/TelemetryQueueTests.cpp",
+          "line": 68
+        },
+        {
+          "name": "ConcurrentTransfer",
+          "file": "C:\/Users\/anisb\/Downloads\/Excercies\/DriveGuard\/tests\/TelemetryQueueTests.cpp",
+          "line": 87
+        }
+      ]
+    },
+    {
+      "name": "Regression_test",
+      "tests": 3,
+      "testsuite": [
+        {
+          "name": "DG_001",
+          "file": "C:\/Users\/anisb\/Downloads\/Excercies\/DriveGuard\/tests\/RegressionTests.cpp",
+          "line": 6
+        },
+        {
+          "name": "DG_002",
+          "file": "C:\/Users\/anisb\/Downloads\/Excercies\/DriveGuard\/tests\/RegressionTests.cpp",
+          "line": 20
+        },
+        {
+          "name": "DG_003",
+          "file": "C:\/Users\/anisb\/Downloads\/Excercies\/DriveGuard\/tests\/RegressionTests.cpp",
+          "line": 40
+        }
+      ]
+    },
+    {
+      "name": "DriveControllerTests",
+      "tests": 7,
+      "testsuite": [
+        {
+          "name": "InitiallyStopped",
+          "file": "C:\/Users\/anisb\/Downloads\/Excercies\/DriveGuard\/tests\/DriveControllerTests.cpp",
+          "line": 4
+        },
+        {
+          "name": "CanStart",
+          "file": "C:\/Users\/anisb\/Downloads\/Excercies\/DriveGuard\/tests\/DriveControllerTests.cpp",
+          "line": 10
+        },
+        {
+          "name": "RejectsDoubleStart",
+          "file": "C:\/Users\/anisb\/Downloads\/Excercies\/DriveGuard\/tests\/DriveControllerTests.cpp",
+          "line": 17
+        },
+        {
+          "name": "CanStop",
+          "file": "C:\/Users\/anisb\/Downloads\/Excercies\/DriveGuard\/tests\/DriveControllerTests.cpp",
+          "line": 26
+        },
+        {
+          "name": "ReportsFault",
+          "file": "C:\/Users\/anisb\/Downloads\/Excercies\/DriveGuard\/tests\/DriveControllerTests.cpp",
+          "line": 35
+        },
+        {
+          "name": "RejectsStartWhenFaulted",
+          "file": "C:\/Users\/anisb\/Downloads\/Excercies\/DriveGuard\/tests\/DriveControllerTests.cpp",
+          "line": 44
+        },
+        {
+          "name": "ResetReturnsToStopped",
+          "file": "C:\/Users\/anisb\/Downloads\/Excercies\/DriveGuard\/tests\/DriveControllerTests.cpp",
+          "line": 53
+        }
+      ]
+    }
+  ]
+}

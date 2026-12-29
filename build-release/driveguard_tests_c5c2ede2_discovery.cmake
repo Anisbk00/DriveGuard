@@ -1,0 +1,20 @@
+include("C:/msys64/ucrt64/share/cmake/Modules/GoogleTestAddTests.cmake")
+gtest_discover_tests_impl(
+  TEST_TARGET [==[driveguard_tests]==]
+  TEST_EXECUTABLE [==[C:/Users/anisb/Downloads/Excercies/DriveGuard/build-release/driveguard_tests.exe]==]
+  TEST_EXECUTOR [==[]==]
+  TEST_WORKING_DIR [==[C:/Users/anisb/Downloads/Excercies/DriveGuard]==]
+  TEST_EXTRA_ARGS [==[]==]
+  TEST_PROPERTIES [==[]==]
+  TEST_PREFIX [==[]==]
+  TEST_SUFFIX [==[]==]
+  TEST_FILTER [==[]==]
+  NO_PRETTY_TYPES [==[FALSE]==]
+  NO_PRETTY_VALUES [==[FALSE]==]
+  TEST_LIST [==[driveguard_tests_TESTS]==]
+  CTEST_FILE [==[C:/Users/anisb/Downloads/Excercies/DriveGuard/build-release/driveguard_tests_c5c2ede2_tests.cmake]==]
+  TEST_DISCOVERY_TIMEOUT [==[5]==]
+  TEST_DISCOVERY_EXTRA_ARGS [==[]==]
+  TEST_XML_OUTPUT_DIR [==[]==]
+  TEST_JSON_OUTPUT_DIR [==[C:/Users/anisb/Downloads/Excercies/DriveGuard/build-release]==]
+)

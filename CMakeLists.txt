@@ -16,6 +16,7 @@ add_library(driveguard_core STATIC
     src/ScenarioLoader.cpp
     src/ScenarioSource.cpp
     src/TelemetryQueue.cpp
+    src/PerformanceMonitor.cpp
 )
 
 target_include_directories(driveguard_core PUBLIC include)
@@ -33,7 +34,11 @@ enable_testing()
 
 find_package(Gtest CONFIG REQUIRED)
 
-add_executable(driveguard_tests tests/DriveControllerTests.cpp tests/RegressionTests.cpp tests/TelemetryQueueTests.cpp)
+add_executable(driveguard_tests tests/DriveControllerTests.cpp 
+    tests/RegressionTests.cpp 
+    tests/TelemetryQueueTests.cpp 
+    tests/PerformanceTests.cpp
+)
 
 target_link_libraries(driveguard_tests PRIVATE driveguard_core GTest::gtest_main)
 
@@ -47,5 +52,13 @@ target_include_directories(driveguard_core PUBLIC Threads::Threads)
 
 add_executable(driveguard_threaded threaded_main.cpp)
 target_link_libraries(driveguard_threaded PRIVATE driveguard_core)
+
+add_executable(driveguard_benchmark 
+    benchmark_main.cpp
+)
+
+target_link_libraries(driveguard_benchmark PRIVATE
+    driveguard_core
+)
 
 

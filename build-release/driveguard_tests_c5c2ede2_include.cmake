@@ -1,0 +1,5 @@
+if(EXISTS "C:/Users/anisb/Downloads/Excercies/DriveGuard/build-release/driveguard_tests_c5c2ede2_tests.cmake")
+  include("C:/Users/anisb/Downloads/Excercies/DriveGuard/build-release/driveguard_tests_c5c2ede2_tests.cmake")
+else()
+  add_test(driveguard_tests_NOT_BUILT driveguard_tests_NOT_BUILT)
+endif()
