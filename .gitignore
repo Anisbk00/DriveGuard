@@ -4,4 +4,6 @@ build/
 *.o
 *.a
 *.dll
+/reports/
 __pycache__/
+
