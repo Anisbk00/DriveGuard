@@ -1,56 +1,133 @@
 # DriveGuard
 
-### Embedded Motor Drive Simulation & Automated Validation Framework
+Motor drive simulation, fault detection and automated software validation in C++17 and Python.
 
 ![C++](https://img.shields.io/badge/C%2B%2B-17-00599C?logo=cplusplus)
 ![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
 ![CMake](https://img.shields.io/badge/CMake-3.20+-064F8C?logo=cmake)
 ![Testing](https://img.shields.io/badge/Testing-GoogleTest-4285F4)
-![CI/CD](https://img.shields.io/badge/CI%2FCD-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)
-![ESP32](https://img.shields.io/badge/Embedded-ESP32-E7352C?logo=espressif)
+![Streamlit](https://img.shields.io/badge/Dashboard-Streamlit-FF4B4B?logo=streamlit&logoColor=white)
 
-**developed by [Anis BEN KHALIFA](https://github.com/Anisbk00).**
+Developed by [Anis BEN KHALIFA](https://github.com/Anisbk00).
 
-I developed DriveGuard to explore industrial motor
-drive software, embedded C++ development and automated software
-verification.
+I started DriveGuard to better understand how industrial motor drive
+software handles faults and how that behaviour can be tested without
+access to physical equipment.
 
-My objective was to create a reproducible engineering environment
-where I could simulate motor behaviour, introduce electrical and
-thermal faults, investigate drive responses and measure the impact
-of software changes on performance and reliability.
+The first version was a simple C++ motor simulation. As I added fault
+detection, I needed a way to reproduce the same operating conditions
+after modifying the code. This led me to implement CSV scenario replay,
+automated regression tests and a Python validation framework.
 
-I designed and implemented the C++17 control core, multithreaded
-telemetry architecture, fault management system, Python validation
-framework and interactive engineering dashboard.
+I also developed an interactive dashboard to inspect individual
+measurements, investigate fault conditions and compare execution
+performance between software revisions.
 
-The project follows a Software-in-the-Loop (SIL) approach, complemented
-by embedded target integration.
+The project follows a Software-in-the-Loop (SIL) approach.
 
----
+![DriveGuard dashboard](docs/images/dashboard.png)
 
-## How it works
+[Getting started](#getting-started) ·
+[Run a demonstration](#reproducing-an-overcurrent-fault) ·
+[Software architecture](#software-architecture) ·
+[Quick commands](#quick-command-reference)
 
-The application simulates a motor drive operating under different
-conditions. At each simulation step, the runtime reads the motor
-current, temperature and speed, checks for faults and updates the
-drive state accordingly.
+## What DriveGuard does
 
-The drive can be in one of three states:
+- Simulates motor speed, current and temperature.
+- Manages drive operating states and fault recovery.
+- Detects overcurrent and overtemperature conditions.
+- Records fault events with their associated measurements.
+- Replays operating scenarios from CSV files.
+- Processes telemetry using a multithreaded producer-consumer model.
+- Runs automated unit and regression tests.
+- Measures execution time and detects performance regressions.
+- Generates JSON validation reports and visualizes the results.
 
-```mermaid
-stateDiagram-v2
-    [*] --> Stopped
-    Stopped --> Running : Start
-    Running --> Stopped : Stop
-    Running --> Faulted : Fault detected
-    Faulted --> Stopped : Reset
+## Getting started
+
+I developed and tested DriveGuard on Windows using GCC through
+MSYS2 UCRT64, CMake and Ninja.
+
+### Requirements
+
+| Tool | Purpose |
+|---|---|
+| C++17 compiler | Simulation and control logic |
+| CMake 3.20+ | Build configuration |
+| Ninja | Build execution |
+| GoogleTest | Automated testing |
+| Python 3 | Validation and reporting |
+| Streamlit, Pandas, Plotly | Dashboard |
+
+### 1. Clone the repository
+
+```cmd
+git clone https://github.com/Anisbk00/DriveGuard.git
+cd DriveGuard
 ```
 
-For example, consider the following measurements from the
-[overcurrent scenario](scenarios/overcurrent.csv).
+### 2. Install the C++ dependencies
 
-| Tick | Temperature | Current | Speed | State |
+If you are using MSYS2, run the following command from the
+UCRT64 terminal.
+
+```bash
+pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja mingw-w64-ucrt-x86_64-gtest
+```
+
+Make sure `C:\msys64\ucrt64\bin` is available in your Windows PATH
+when using Command Prompt.
+
+### 3. Build the project
+
+Run the following commands from the repository root.
+
+```cmd
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+cmake --build build
+```
+
+Configure a separate Release build for performance measurements.
+
+```cmd
+cmake -S . -B build-release -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build-release
+```
+
+### 4. Run the automated tests
+
+```cmd
+ctest --test-dir build --output-on-failure --timeout 15
+```
+
+Expected result:
+
+```text
+100% tests passed, 0 tests failed out of 23
+```
+
+### 5. Set up the Python environment
+
+```cmd
+py -m venv .venv
+.venv\Scripts\activate
+python -m pip install -r dashboard/requirements.txt
+```
+
+## Reproducing an overcurrent fault
+
+The easiest way to understand the project is to run the overcurrent
+scenario.
+
+```cmd
+.\build\driveguard.exe scenarios\overcurrent.csv
+```
+
+The [scenario file](scenarios/overcurrent.csv) contains five
+measurements.
+
+| Tick | Temperature | Current | Speed | Drive state |
 |---:|---:|---:|---:|---|
 | 1 | 35 °C | 20 A | 1500 RPM | Running |
 | 2 | 40 °C | 20 A | 1500 RPM | Running |
@@ -58,234 +135,532 @@ For example, consider the following measurements from the
 | 4 | 40 °C | 0 A | 1200 RPM | Faulted |
 | 5 | 35 °C | 0 A | 900 RPM | Faulted |
 
-At tick 3, the current exceeds the configured 50 A threshold.
+At tick 3, the current reaches 60 A, exceeding the configured
+50 A threshold.
+
 The drive enters the faulted state and records the measurements
 associated with the event.
 
-Even when the current returns to zero, the drive remains faulted.
-I wanted recovery to require an explicit reset and a separate
-startup command, so clearing a fault cannot automatically restart
-the drive.
+```text
+DriveGuard - Scenario Runner
 
-The same mechanism handles overtemperature conditions, with a
-threshold of 75 °C.
+Loaded measurements: 5
+
+Tick: 1 | RPM: 1500 | Current: 20 | Temp: 35
+Tick: 2 | RPM: 1500 | Current: 20 | Temp: 40
+Tick: 3 | RPM: 1500 | Current: 60 | Temp: 45
+Tick: 4 | RPM: 1200 | Current: 0 | Temp: 40
+Tick: 5 | RPM: 900 | Current: 0 | Temp: 35
+
+Scenario execution completed
+Recorded fault events: 1
+FAULT,3,Overcurrent,45,60,1500
+```
+
+An important part of the implementation is what happens afterwards.
+Even when the current returns to zero, the drive remains faulted.
+
+I designed the recovery mechanism to require an explicit reset
+followed by a separate start command. Clearing the abnormal
+measurement alone cannot restart the drive.
+
+The corresponding regression test can be executed independently.
+
+```cmd
+ctest --test-dir build -R DG_002 --output-on-failure
+```
+
+It verifies the fault type, the number of recorded events, the exact
+detection tick and the final drive state.
+
+### Other operating scenarios
+
+```cmd
+.\build\driveguard.exe scenarios\normal.csv
+.\build\driveguard.exe scenarios\overtemperature.csv
+```
+
+| Scenario | Expected fault events | Detection tick |
+|---|---:|---:|
+| [Normal operation](scenarios/normal.csv) | 0 | — |
+| [Overcurrent](scenarios/overcurrent.csv) | 1 | 3 |
+| [Overtemperature](scenarios/overtemperature.csv) | 1 | 4 |
+
+## Running the complete validation workflow
+
+Once the build directories and Python environment have been
+configured, the complete validation process can be executed from
+the terminal.
+
+### Generate a validation report
+
+```cmd
+python tools/validate.py
+```
+
+The script performs four operations:
+
+1. Builds the C++ project.
+2. Executes the automated test suite.
+3. Runs every available CSV scenario.
+4. Builds and executes the Release benchmark.
+
+The results are collected in a JSON report containing execution
+output, return codes, errors and a UTC timestamp.
+
+### Save a reference baseline
+
+After a successful validation, save the current results as a
+reference.
+
+```cmd
+python tools/compare.py --save-baseline
+```
+
+This operation only needs to be performed when establishing a
+baseline. The script refuses to overwrite an existing reference.
+
+### Compare a new execution
+
+After modifying the implementation, run:
+
+```cmd
+python tools/validate.py
+python tools/compare.py
+```
+
+The generated reports are stored locally.
+
+```text
+reports/
+├── baseline.json
+├── validation_report.json
+└── comparison.json
+```
+
+| File | Content |
+|---|---|
+| `baseline.json` | Saved reference execution |
+| `validation_report.json` | Latest validation results |
+| `comparison.json` | Functional and performance differences |
+
+### Launch the dashboard
+
+```cmd
+python -m streamlit run dashboard/app.py
+```
+
+Open [localhost:8501](http://localhost:8501).
+
+To inspect the overcurrent event:
+
+1. Open the **Overview** tab.
+2. Select `overcurrent.csv`.
+3. Select **Current**.
+4. Move the measurement slider to tick 3.
+
+The dashboard should display a motor speed of 1500 RPM, a current
+of 60 A, a temperature of 45 °C and one recorded fault event.
+
+The **Validation** and **Performance** tabs provide the results
+of the latest automated execution.
 
 ## Software architecture
 
 One of my main design decisions was to keep the drive logic
 independent of where its measurements come from.
 
-The runtime accepts a telemetry source through a common interface,
-which allows me to switch between simulated measurements and
-recorded CSV scenarios without changing the controller.
+The runtime accepts a telemetry source through a common interface.
+This allows me to switch between generated motor measurements and
+recorded CSV scenarios without modifying the controller.
 
 ```mermaid
 flowchart TD
     A[Motor Simulator] --> C[Telemetry Interface]
     B[CSV Scenario] --> C
     C --> D[Drive Runtime]
+
     D --> E[Drive Controller]
     D --> F[Fault Detector]
     F --> G[Fault Manager]
     G --> E
+
     D --> H[Telemetry Queue]
-    D --> I[Performance Monitor]
+    H --> I[Consumer Thread]
+
+    D --> J[Performance Monitor]
+
+    K[Python Validation] --> L[JSON Reports]
+    L --> M[Streamlit Dashboard]
 ```
 
-The main components are:
+### Main components
 
-- [DriveRuntime](src/DriveRuntime.cpp) — coordinates each execution cycle.
-- [DriveController](src/DriveController.cpp) — manages drive states and commands.
-- [FaultDetector](src/FaultDetector.cpp) — evaluates protection thresholds.
-- [FaultManager](src/FaultManager.cpp) — tracks active faults and event history.
-- [MotorSimulator](src/MotorSimulator.cpp) — generates simulated measurements.
-- [ScenarioLoader](src/ScenarioLoader.cpp) — reads and validates CSV files.
+| Component | Responsibility |
+|---|---|
+| [DriveController](src/DriveController.cpp) | Drive states and operating commands |
+| [DriveRuntime](src/DriveRuntime.cpp) | Coordination of each execution cycle |
+| [MotorSimulator](src/MotorSimulator.cpp) | Simulated motor measurements |
+| [ScenarioLoader](src/ScenarioLoader.cpp) | CSV parsing and input validation |
+| [ScenarioSource](src/ScenarioSource.cpp) | Replaying recorded measurements |
+| [FaultDetector](src/FaultDetector.cpp) | Evaluation of protection thresholds |
+| [FaultManager](src/FaultManager.cpp) | Active faults, event history and reset conditions |
+| [TelemetryQueue](src/TelemetryQueue.cpp) | Thread-safe measurement transfer |
+| [PerformanceMonitor](src/PerformanceMonitor.cpp) | Execution time statistics |
 
-The implementation uses smart pointers, move semantics, runtime
-polymorphism and RAII to manage ownership and component lifetimes.
+The C++ implementation uses runtime polymorphism, dependency
+injection, smart pointers, move semantics and RAII.
+
+### Drive state machine
+
+```mermaid
+stateDiagram-v2
+    [*] --> Stopped
+    Stopped --> Running : Start
+    Running --> Stopped : Stop
+    Running --> Faulted : Fault detected
+    Faulted --> Stopped : Reset when permitted
+```
+
+The controller rejects invalid transitions, including repeated
+start commands and attempts to start a faulted drive.
+
+### Fault detection
+
+The current implementation uses two experimental protection
+thresholds.
+
+| Fault | Detection condition |
+|---|---|
+| Overcurrent | Current ≥ 50 A |
+| Overtemperature | Temperature ≥ 75 °C |
+
+Each recorded fault includes its type, detection tick, temperature,
+current and motor speed.
+
+The thresholds are defined in
+[FaultDetector.h](include/FaultDetector.h).
 
 ## Multithreaded telemetry
 
-As the project grew, I wanted to separate simulation execution
-from telemetry processing and console output.
+Initially, the simulation and console output were executed
+sequentially. I later separated them to investigate how telemetry
+could be processed independently of the simulation.
 
-I implemented a producer-consumer model using two threads and a
-shared thread-safe queue.
+The threaded application uses a producer-consumer model.
 
-The producer executes the simulation and publishes measurements.
+```mermaid
+flowchart LR
+    A[Producer Thread] -->|Push| B[Telemetry Queue]
+    B -->|Pop| C[Consumer Thread]
+    C --> D[Telemetry Output]
+```
+
+The producer advances the simulation and publishes measurements.
 The consumer waits for available data and processes it independently.
 
-The queue uses `std::mutex`, `std::unique_lock` and
-`std::condition_variable` to synchronize access without busy waiting.
+The queue uses:
 
-I also added a shutdown mechanism that allows the consumer to
-finish processing pending measurements before both threads exit.
+- `std::mutex` to protect shared resources.
+- `std::lock_guard` for scoped locking.
+- `std::unique_lock` and `std::condition_variable` to wait for data
+  without busy waiting.
 
-[TelemetryQueue.cpp](src/TelemetryQueue.cpp) ·
-[threaded_main.cpp](threaded_main.cpp)
+I also implemented a shutdown mechanism that allows the consumer
+to process pending measurements before both threads terminate.
 
-## Testing and validation
+Run the multithreaded version:
 
-I wanted to be able to change the implementation without having to
-manually check every scenario afterwards.
+```cmd
+.\build\driveguard_threaded.exe scenarios\overcurrent.csv
+```
 
-The project includes 23 automated tests using GoogleTest and CTest.
+[Threaded application](threaded_main.cpp) ·
+[Queue implementation](src/TelemetryQueue.cpp)
 
-| Test suite | Tests |
-|---|---:|
-| Drive controller | 7 |
-| Scenario regression | 3 |
-| Telemetry queue | 6 |
-| Performance monitor | 7 |
+## Testing and verification
 
-The regression tests replay complete scenarios and check the
-resulting drive state, fault type and exact detection tick.
+The project currently includes 23 automated tests using GoogleTest
+and CTest.
 
-| Scenario | Expected behaviour |
+| Test suite | Tests | Coverage |
+|---|---:|---|
+| Drive controller | 7 | State transitions and invalid commands |
+| Scenario regression | 3 | Fault type, detection tick and final state |
+| Telemetry queue | 6 | FIFO ordering, concurrent transfer and shutdown |
+| Performance monitor | 7 | Timing statistics and input validation |
+
+The scenario regression tests execute complete operating sequences
+through the runtime.
+
+| Test ID | Expected behaviour |
 |---|---|
-| [DG_001 — Normal operation](scenarios/normal.csv) | No faults |
-| [DG_002 — Overcurrent](scenarios/overcurrent.csv) | Fault at tick 3 |
-| [DG_003 — Overtemperature](scenarios/overtemperature.csv) | Fault at tick 4 |
+| DG_001 | Normal operation without recorded faults |
+| DG_002 | Overcurrent detected at tick 3 |
+| DG_003 | Overtemperature detected at tick 4 |
 
-For the concurrency tests, I also verify FIFO ordering, concurrent
-data transfer and queue behaviour during shutdown.
+I kept the regression tests separate from the scenario runner
+because a scenario can execute successfully while still producing
+an incorrect result.
+
+The regression tests verify the expected behaviour explicitly.
 
 [Browse the test suite](tests)
 
+![Validation dashboard](docs/images/validation.png)
+
 ## Performance measurement
 
-Since I am particularly interested in embedded and real-time
-systems, I added a benchmark to measure how long each runtime
-cycle takes to execute.
+I added a benchmark to investigate how long a single runtime cycle
+takes to execute and how this changes as the implementation evolves.
 
-The benchmark runs 10,000 cycles in a Release build using
-`std::chrono::steady_clock`.
+The benchmark performs 10,000 measurements in a Release build,
+using `std::chrono::steady_clock`.
 
-It records:
-
-- Minimum, maximum and average execution time.
-- Number of measured cycles.
-- Number of executions exceeding a configurable time budget.
-
-I currently use a 10 µs budget as an experimental reference for
-comparing implementations.
-
-These measurements depend on the host machine and operating system.
-They are intended for performance analysis and do not establish
-hard real-time guarantees.
-
-[Benchmark source code](benchmark_main.cpp)
-
-## Python automation
-
-I wrote a Python script to automate the repetitive parts of the
-validation process.
-
-A single command builds the application, runs the test suite,
-executes the available CSV scenarios and launches the performance
-benchmark.
-
-```bash
-python tools/validate.py
-```
-
-The results are collected in `reports/validation_report.json`,
-including execution output, errors, return codes and a UTC timestamp.
-
-This makes it easier to investigate failures and compare results
-after modifying the C++ implementation.
-
-[Validation script](tools/validate.py)
-
-## Engineering dashboard and CI/CD
-
-The next stage of the project focuses on making validation results
-easier to investigate and reproduce.
-
-The dashboard is designed around the same telemetry and fault
-information produced by the C++ runtime, with interactive charts,
-scenario playback, fault history and performance statistics.
-
-I am also extending the Python tooling with baseline comparisons
-and a GitHub Actions workflow to automate validation whenever
-changes are pushed to the repository.
-
-Another objective is to reuse the control logic on an ESP32 target
-and investigate how its execution behaviour differs from the
-desktop environment.
-
-## Build and run
-
-The project uses C++17, CMake 3.20+, Ninja, GoogleTest and Python 3.
-
-```bash
-git clone https://github.com/Anisbk00/DriveGuard.git
-cd DriveGuard
-
-cmake -S . -B build -G Ninja
-cmake --build build
-```
-
-Configure the Release build for benchmarking:
-
-```bash
-cmake -S . -B build-release -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build build-release
-```
-
-Run the scenarios on Windows:
-
-```powershell
-.\build\driveguard.exe scenarios/normal.csv
-.\build\driveguard.exe scenarios/overcurrent.csv
-.\build\driveguard.exe scenarios/overtemperature.csv
-```
-
-Run the multithreaded application:
-
-```powershell
-.\build\driveguard_threaded.exe scenarios/overcurrent.csv
-```
-
-Run the automated tests:
-
-```bash
-ctest --test-dir build --output-on-failure
-```
-
-Run the benchmark:
-
-```powershell
+```cmd
 .\build-release\driveguard_benchmark.exe
 ```
 
-## About the project
+The performance monitor records:
 
-DriveGuard is a personal engineering project that brings together
-several areas I am interested in, particularly embedded C++,
-industrial automation, software testing and real-time systems.
+- Minimum execution duration.
+- Maximum execution duration.
+- Average execution duration.
+- Total number of measured cycles.
+- Number of execution budget overruns.
+
+I currently use a 10 µs execution budget as an experimental reference.
+
+The measurements depend on the host machine, operating system,
+compiler optimizations and timer resolution. They are intended
+for comparing implementations and do not establish hard real-time
+guarantees.
+
+[Benchmark implementation](benchmark_main.cpp) ·
+[Performance monitor](src/PerformanceMonitor.cpp)
+
+![Performance dashboard](docs/images/performance.png)
+
+## Regression analysis
+
+A software change can introduce performance degradation even when
+all functional tests continue to pass.
+
+I developed [compare.py](tools/compare.py) to compare the latest
+validation report against a previously saved baseline.
+
+The functional comparison identifies:
+
+- Previously successful scenarios that now fail.
+- Missing and newly added scenarios.
+- GoogleTest suite regressions.
+
+The performance comparison calculates changes in average and maximum
+execution duration, as well as differences in budget overruns.
+
+It also verifies that both benchmarks use the same execution budget
+and number of cycles before comparing them.
+
+| Status | Meaning |
+|---|---|
+| PASSED | Validation succeeded without a performance warning |
+| WARNING | Average execution duration increased by more than 20% without a functional failure |
+| FAILED | Validation failed or a functional regression was detected |
+
+The 20% threshold is an experimental warning level that I use
+during development.
+
+The scripts return a nonzero exit code when validation fails,
+allowing them to be integrated into automated build pipelines.
+
+## Dashboard and telemetry integration
+
+The dashboard is implemented using Streamlit, Pandas and Plotly.
+
+| View | Functionality |
+|---|---|
+| Overview | Interactive telemetry charts, measurement selection and CSV export |
+| Validation | Build status, test results, scenario execution and regressions |
+| Performance | Execution durations, budget utilization and baseline comparison |
+
+I kept the data acquisition layer separate from the visualization
+so I could reuse the same dashboard with different measurement
+sources.
+
+The source is configured at the beginning of
+[app.py](dashboard/app.py).
+
+```python
+SOURCE = "simulation"
+```
+
+Three input modes are available.
+
+| Source | Description |
+|---|---|
+| `simulation` | Measurements recorded by the C++ scenario runner |
+| `csv` | Measurements read directly from CSV scenarios |
+| `hardware` | Measurements imported from an external hardware CSV export |
+
+### Using external measurements
+
+To display measurements exported from another system, configure
+the hardware source.
+
+```python
+SOURCE = "hardware"
+
+HARDWARE_FILE = ROOT / "data/telemetry.csv"
+```
+
+The dashboard expects the following measurement format.
+
+```csv
+tick,speedRpm,currentA,temperatureC
+1,1500,20.0,35.0
+2,1500,20.0,40.0
+3,1500,60.0,45.0
+```
+
+External column names can also be mapped to the internal format.
+
+```python
+COLUMN_MAP = {
+    "sample": "tick",
+    "motor_speed": "speedRpm",
+    "motor_current": "currentA",
+    "motor_temperature": "temperatureC"
+}
+```
+
+The current hardware adapter supports read-only CSV imports.
+A different acquisition method can be implemented in
+`load_hardware()` without changing the visualization code.
+
+## Creating a custom scenario
+
+Additional operating conditions can be tested without recompiling
+the application.
+
+Create a file inside the `scenarios` directory, for example
+`custom.csv`.
+
+```csv
+temperatureC,currentA,speedRpm
+30.0,10.0,500
+35.0,20.0,1000
+40.0,30.0,1500
+45.0,55.0,1500
+40.0,0.0,1200
+```
+
+Run the new scenario:
+
+```cmd
+.\build\driveguard.exe scenarios\custom.csv
+```
+
+In this example, the current reaches 55 A at tick 4 and should
+trigger an overcurrent event.
+
+The Python validation script automatically discovers CSV files
+inside the scenarios directory. A dedicated regression test can
+then be added to verify the expected behaviour.
+
+## Repository structure
+
+```text
+DriveGuard/
+├── include/                  C++ headers and interfaces
+├── src/                      C++ implementation
+├── tests/                    GoogleTest test suites
+├── scenarios/                CSV operating scenarios
+├── tools/
+│   ├── validate.py           Automated validation
+│   └── compare.py            Baseline comparison
+├── dashboard/
+│   ├── app.py                Monitoring dashboard
+│   └── requirements.txt      Python dependencies
+├── .streamlit/               Dashboard configuration
+├── reports/                  Generated validation reports
+├── main.cpp                  Scenario runner
+├── threaded_main.cpp         Multithreaded application
+├── benchmark_main.cpp        Performance benchmark
+└── CMakeLists.txt            Build configuration
+```
+
+The build directories and validation reports are generated locally.
+
+## Quick command reference
+
+The following commands assume the project has already been
+configured and are intended to be run from the repository root.
+
+### Build and test
+
+```cmd
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
+
+### Run the simulation
+
+```cmd
+.\build\driveguard.exe scenarios\normal.csv
+.\build\driveguard.exe scenarios\overcurrent.csv
+.\build\driveguard.exe scenarios\overtemperature.csv
+```
+
+### Run the threaded application and benchmark
+
+```cmd
+.\build\driveguard_threaded.exe scenarios\overcurrent.csv
+cmake --build build-release
+.\build-release\driveguard_benchmark.exe
+```
+
+### Run validation and launch the dashboard
+
+With an existing baseline:
+
+```cmd
+.venv\Scripts\activate
+python tools/validate.py
+python tools/compare.py
+python -m streamlit run dashboard/app.py
+```
+
+## Further development
+
+I am currently interested in extending the project in several
+directions:
+
+- Automating builds and regression testing through GitHub Actions.
+- Running the C++ control logic on an ESP32 target.
+- Comparing desktop and embedded execution performance.
+- Acquiring live telemetry from external hardware.
+- Introducing additional fault scenarios and configurable limits.
+- Exploring Hardware-in-the-Loop testing.
 
 The motor model is deliberately simplified so I can focus on
-software behaviour, fault handling and validation. The protection
-thresholds are experimental, and the application is not intended
-to control real industrial equipment.
+software behaviour, fault management and verification. DriveGuard
+is a personal engineering project and is not intended to control
+real industrial equipment.
 
-### Related projects
+## Related projects
 
 - [Industrial Railway PLC Integration](https://github.com/Anisbk00/Industrial-Railway-PLC-Integration)
   — Arduino C++ firmware communicating with an industrial PLC
   through Modbus TCP.
 
 - [ESP32 Industrial Energy Monitoring](https://github.com/Anisbk00/ESP32-Industrial-Energy-Monitoring)
-  — Embedded firmware for energy monitoring, MQTT communication
-  and data recovery after network interruptions.
+  — Embedded firmware for energy monitoring, MQTT communication,
+  buffering and data recovery after network interruptions.
 
 ---
 
 **Anis BEN KHALIFA**  
 Embedded Systems & Autonomous Systems Engineering Student
 
-[GitHub](https://github.com/Anisbk00) ·
-[LinkedIn](https://www.linkedin.com/in/anisbenkhalifa/)
 [GitHub](https://github.com/Anisbk00) ·
 [LinkedIn](https://www.linkedin.com/in/anisbenkhalifa/)
