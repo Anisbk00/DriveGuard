@@ -40,6 +40,27 @@ int main(int argc,char* argv[]){
         };
         cout << "\nScenario execution completed\n";
         cout << "Recorded fault events: "<< runtime.getFaultHistory().size()<< '\n';
+        const auto history=runtime.getFaultHistory();
+        for (const auto& i: history){
+            string faultName;
+            switch(i.code){
+                case FaultCode::OverTemprature:faultName="Overtemperature";
+                break;
+
+                case FaultCode::OverCurrent:faultName="Overcurrent";
+                break;
+
+                default: faultName="Unknown";
+                break;
+            }
+            
+            cout << "FAULT,"
+                << i.telemetry.tick << ","
+                << faultName << ","
+                << i.telemetry.temperatureC << ","
+                << i.telemetry.currentA << ","
+                << i.telemetry.speedRpm<< '\n';
+        };
         return  0;
         
     }

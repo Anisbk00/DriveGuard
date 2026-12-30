@@ -30,3 +30,12 @@
 268	472	8203523842775689	driveguard_tests.exe	3beed6b294c430a3
 268	472	8203523842775689	driveguard_tests_c5c2ede2_tests.cmake	3beed6b294c430a3
 268	472	8203523842775689	C:/Users/anisb/Downloads/Excercies/DriveGuard/build-release/driveguard_tests_c5c2ede2_tests.cmake	3beed6b294c430a3
+7	183	8203641723545201	CMakeFiles/driveguard_core.dir/src/FaultDetector.cpp.obj	f800dfcb07738d12
+184	302	8203641725298891	libdriveguard_core.a	442501399b6a8d46
+315	459	8203641726619274	driveguard_benchmark.exe	518b23e69cdad164
+309	464	8203641726536469	driveguard_threaded.exe	d7980101a2e7ea44
+12	497	8203641723574982	CMakeFiles/driveguard.dir/main.cpp.obj	b54425b9c1989ba4
+302	566	8203641728988885	driveguard_tests.exe	3beed6b294c430a3
+302	566	8203641728988885	driveguard_tests_c5c2ede2_tests.cmake	3beed6b294c430a3
+302	566	8203641728988885	C:/Users/anisb/Downloads/Excercies/DriveGuard/build-release/driveguard_tests_c5c2ede2_tests.cmake	3beed6b294c430a3
+497	640	8203641728420141	driveguard.exe	ecc15d9871fbe3a4
