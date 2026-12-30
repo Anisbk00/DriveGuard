@@ -48,7 +48,11 @@ def build_project():
 #to run tests
 def run_tests():
     return run_command([
-        "ctest","--test-dir",str(BUILD),"--output-on-failure","--timeout","15","--no-tests=error"
+        "ctest",
+        "--test-dir",
+        str(BUILD),
+        "--output-on-failure",
+        "--timeout","15","--no-tests=error"
     ])
 
 #to run scenarios or the csv files
@@ -71,12 +75,13 @@ def run_benchmark():
         "cmake","--build",str(RELEASE)
     ])
     if not result["success"]:
-        return result["stderr"]
-    else :
-        executable=RELEASE/f"driveguard_benchmark{EXE}"
-        return run_command([
-            str(executable)
-        ])
+        return result
+    
+    executable=RELEASE/f"driveguard_benchmark{EXE}"
+
+    return run_command([
+        str(executable)
+    ])
 
 #to create report dir if needed than create the json report file
 def save_report(report):
@@ -111,6 +116,8 @@ def main():
         print("Build failed")
         print(report["build"]["stdout"])
         print(report["build"]["stderr"])
+        save_report(report)
+        return 1
 
     print("[2/4] Executing automated tests...")
     report["tests"]=run_tests()
@@ -128,7 +135,12 @@ def main():
     scenarios=report["scenarios"]
 
     scenarios_ok=(len(scenarios)>0 and all(s["success"] for s in scenarios))
-    report["success"]=(report["tests"]["success"] and scenarios_ok and report["benchmark"]["success"])
+    report["success"]=(
+        report["build"]["success"]
+        and report["tests"]["success"] 
+        and scenarios_ok 
+        and report["benchmark"]["success"]
+        )
 
     save_report(report)
 
