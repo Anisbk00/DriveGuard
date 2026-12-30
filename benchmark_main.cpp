@@ -17,7 +17,7 @@ int main(int argc,char* argv[]){
         if (!runtime.start()){
             return 1;
         };
-        for(int j=0;i<20;i++){
+        for(int j=0;j<20;j++){
             auto start=chrono::steady_clock::now();
             runtime.step();
             auto end=chrono::steady_clock::now();
