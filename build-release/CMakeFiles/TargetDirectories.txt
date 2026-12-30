@@ -1,8 +1,0 @@
-C:/Users/anisb/Downloads/Excercies/DriveGuard/build-release/CMakeFiles/driveguard_core.dir
-C:/Users/anisb/Downloads/Excercies/DriveGuard/build-release/CMakeFiles/driveguard.dir
-C:/Users/anisb/Downloads/Excercies/DriveGuard/build-release/CMakeFiles/driveguard_tests.dir
-C:/Users/anisb/Downloads/Excercies/DriveGuard/build-release/CMakeFiles/driveguard_threaded.dir
-C:/Users/anisb/Downloads/Excercies/DriveGuard/build-release/CMakeFiles/driveguard_benchmark.dir
-C:/Users/anisb/Downloads/Excercies/DriveGuard/build-release/CMakeFiles/test.dir
-C:/Users/anisb/Downloads/Excercies/DriveGuard/build-release/CMakeFiles/edit_cache.dir
-C:/Users/anisb/Downloads/Excercies/DriveGuard/build-release/CMakeFiles/rebuild_cache.dir
