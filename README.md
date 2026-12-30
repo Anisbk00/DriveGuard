@@ -9,9 +9,9 @@
 ![CI/CD](https://img.shields.io/badge/CI%2FCD-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)
 ![ESP32](https://img.shields.io/badge/Embedded-ESP32-E7352C?logo=espressif)
 
-**Independently designed and developed by [Anis BEN KHALIFA](https://github.com/Anisbk00).**
+**developed by [Anis BEN KHALIFA](https://github.com/Anisbk00).**
 
-I developed DriveGuard from the ground up to explore industrial motor
+I developed DriveGuard to explore industrial motor
 drive software, embedded C++ development and automated software
 verification.
 
