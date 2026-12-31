@@ -61,7 +61,7 @@ jobs:
         run: test -s reports/validation_report.json
 
       - name: UPload validation reports
-      #if: always() to attempt this operation even if previous ones failes
+        #if: always() to attempt this operation even if previous ones failes
         if: always()
         uses: actions/upload-artifact@v7
 
@@ -84,7 +84,7 @@ jobs:
 
       - name: Set up python
         uses: actions/setup-python@v7
-        with :
+        with:
           python-version: "3.12"
       
       - name: Install dashboard dependencies

@@ -1,6 +1,6 @@
 #ifndef faultDetector_h
 #define faultDetector_h
-#include "Telemetry.h"
+#include "telemetry.h"
 #include<vector>
 using namespace std;
 

@@ -21,7 +21,6 @@ add_library(driveguard_core STATIC
 
 target_include_directories(driveguard_core PUBLIC include)
 
-target_include_directories(driveguard_core PUBLIC Threads::threads)
 
 add_executable(driveguard main.cpp)
 
@@ -32,7 +31,7 @@ target_link_libraries(driveguard PRIVATE driveguard_core)
 
 enable_testing()
 
-find_package(Gtest CONFIG REQUIRED)
+find_package(GTest CONFIG REQUIRED)
 
 add_executable(driveguard_tests tests/DriveControllerTests.cpp 
     tests/RegressionTests.cpp 
@@ -46,9 +45,8 @@ include(GoogleTest)
 
 gtest_discover_tests(driveguard_tests WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 
-
 find_package(Threads REQUIRED)
-target_include_directories(driveguard_core PUBLIC Threads::Threads)
+target_link_libraries(driveguard_core PUBLIC Threads::Threads)
 
 add_executable(driveguard_threaded threaded_main.cpp)
 target_link_libraries(driveguard_threaded PRIVATE driveguard_core)

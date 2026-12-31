@@ -9,7 +9,8 @@ using namespace std;
 
 struct FaultEvent{
     FaultCode code;
-    telemetry telemetry;
+    //explicitly tells the compiler to look for the telemetry type in the global namespace.
+    ::telemetry telemetry;
 };
 
 class FaultManager{
