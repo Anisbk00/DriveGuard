@@ -47,12 +47,17 @@ def build_project():
 
 #to run tests
 def run_tests():
+    REPORTS.mkdir(parents=True,exist_ok=True)
+    #to generate junit file readable by the machine
+    junit_file=REPORTS/"test_results.xml"
     return run_command([
         "ctest",
         "--test-dir",
         str(BUILD),
         "--output-on-failure",
-        "--timeout","15","--no-tests=error"
+        "--timeout","15","--no-tests=error",
+        "--output-junit",
+        str(junit_file)
     ])
 
 #to run scenarios or the csv files
