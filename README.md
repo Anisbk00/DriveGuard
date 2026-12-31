@@ -1,4 +1,5 @@
 # DriveGuard
+[![DriveGuard CI](https://github.com/Anisbk00/DriveGuard/actions/workflows/ci.yml/badge.svg)](https://github.com/Anisbk00/DriveGuard/actions/workflows/ci.yml)
 
 Motor drive simulation, fault detection and automated software validation in C++17 and Python.
 
