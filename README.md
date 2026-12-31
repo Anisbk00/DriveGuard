@@ -1,5 +1,5 @@
 # DriveGuard
-[![DriveGuard CI](https://github.com/Anisbk00/DriveGuard/actions/workflows/ci.yml/badge.svg)](https://github.com/Anisbk00/DriveGuard/actions/workflows/ci.yml)
+[![DriveGuard CI](https://github.com/Anisbk00/DriveGuard/actions/workflows/ci.yaml/badge.svg)](https://github.com/Anisbk00/DriveGuard/actions/workflows/ci.yaml)
 
 Motor drive simulation, fault detection and automated software validation in C++17 and Python.
 
@@ -23,6 +23,13 @@ automated regression tests and a Python validation framework.
 I also developed an interactive dashboard to inspect individual
 measurements, investigate fault conditions and compare execution
 performance between software revisions.
+
+I later integrated the validation process into GitHub Actions
+and deliberately introduced a threshold regression to verify
+that the pipeline could detect it before the change reached
+the main branch.
+
+[See the regression experiment](#testing-the-regression-detection)
 
 The project follows a Software-in-the-Loop (SIL) approach.
 
@@ -410,6 +417,78 @@ The regression tests verify the expected behaviour explicitly.
 
 ![Validation dashboard](docs/images/validation.png)
 
+## Continuous integration
+
+I configured GitHub Actions to build and test DriveGuard on
+Ubuntu 24.04 whenever changes are pushed to `main` or a pull
+request is opened or updated against it.
+
+Since I originally developed the project on Windows, running
+the build on Linux also helped me identify portability issues,
+including case-sensitive header names and compiler differences.
+
+The workflow runs two independent jobs.
+
+| Job | Checks |
+|---|---|
+| `build-and-test` | Debug and Release builds, GoogleTest, CSV scenarios and performance benchmark |
+| `python-checks` | Python 3.12 environment, dependency installation, syntax checks and dashboard imports |
+
+The workflow also collects diagnostic files, including when
+validation fails, so I can investigate the results afterwards.
+
+- `validation_report.json` — Complete validation results.
+- `test_results.xml` — JUnit test results.
+- `LastTest.log` — CTest execution logs.
+
+These artifacts are retained for 14 days.
+
+[View workflow](.github/workflows/ci.yaml) ·
+[Browse CI executions](https://github.com/Anisbk00/DriveGuard/actions)
+
+### Testing the regression detection
+
+To check whether the automated tests could catch an actual
+behavioural change, I deliberately introduced a small defect
+on a temporary development branch.
+
+I changed the overtemperature detection condition in
+[FaultDetector.cpp](src/FaultDetector.cpp).
+
+```diff
+- if (telemtry.temperatureC >= FaultDetector::MAX_TEMP)
++ if (telemtry.temperatureC > FaultDetector::MAX_TEMP)
+```
+
+The application still compiled successfully. However, the change
+delayed fault detection by one simulation cycle.
+
+| Tick | Temperature | Original behaviour | Modified behaviour |
+|---:|---:|---|---|
+| 3 | 65 °C | Running | Running |
+| 4 | 75 °C | Fault detected | Running |
+| 5 | 85 °C | Faulted | Fault detected |
+
+The existing regression test checks that the overtemperature
+fault occurs at tick 4.
+
+```cpp
+EXPECT_EQ(history[0].telemetry.tick, 4u);
+```
+
+The CI validation failed after introducing the defect and passed
+again after restoring the original comparison.
+
+| Execution | Result |
+|---|---|
+| [Deliberately introduced regression](https://github.com/Anisbk00/DriveGuard/actions/runs/52977571289) | ❌ Failed |
+| [Restored threshold detection](https://github.com/Anisbk00/DriveGuard/actions/runs/52977960871) | ✅ Passed |
+
+I kept the pull request as a record of the experiment and
+closed it without merging the defective implementation.
+
+[View regression demonstration — PR #1](https://github.com/Anisbk00/DriveGuard/pull/1)
+
 ## Performance measurement
 
 I added a benchmark to investigate how long a single runtime cycle
@@ -572,22 +651,27 @@ then be added to verify the expected behaviour.
 
 ```text
 DriveGuard/
-├── include/                  C++ headers and interfaces
-├── src/                      C++ implementation
-├── tests/                    GoogleTest test suites
-├── scenarios/                CSV operating scenarios
+├── .github/
+│   └── workflows/
+│       └── ci.yaml             Continuous integration
+├── .streamlit/                 Dashboard configuration
+├── include/                    C++ headers and interfaces
+├── src/                        C++ implementation
+├── tests/                      GoogleTest test suites
+├── scenarios/                  CSV operating scenarios
 ├── tools/
-│   ├── validate.py           Automated validation
-│   └── compare.py            Baseline comparison
+│   ├── validate.py             Automated validation
+│   └── compare.py              Baseline comparison
 ├── dashboard/
-│   ├── app.py                Monitoring dashboard
-│   └── requirements.txt      Python dependencies
-├── .streamlit/               Dashboard configuration
-├── reports/                  Generated validation reports
-├── main.cpp                  Scenario runner
-├── threaded_main.cpp         Multithreaded application
-├── benchmark_main.cpp        Performance benchmark
-└── CMakeLists.txt            Build configuration
+│   ├── app.py                  Monitoring dashboard
+│   └── requirements.txt        Python dependencies
+├── docs/
+│   └── images/                 Dashboard screenshots
+├── reports/                    Locally generated reports
+├── main.cpp                    Scenario runner
+├── threaded_main.cpp           Multithreaded application
+├── benchmark_main.cpp          Performance benchmark
+└── CMakeLists.txt              Build configuration
 ```
 
 The build directories and validation reports are generated locally.
@@ -630,23 +714,6 @@ python tools/validate.py
 python tools/compare.py
 python -m streamlit run dashboard/app.py
 ```
-
-## Further development
-
-I am currently interested in extending the project in several
-directions:
-
-- Automating builds and regression testing through GitHub Actions.
-- Running the C++ control logic on an ESP32 target.
-- Comparing desktop and embedded execution performance.
-- Acquiring live telemetry from external hardware.
-- Introducing additional fault scenarios and configurable limits.
-- Exploring Hardware-in-the-Loop testing.
-
-The motor model is deliberately simplified so I can focus on
-software behaviour, fault management and verification. DriveGuard
-is a personal engineering project and is not intended to control
-real industrial equipment.
 
 ## Related projects
 
