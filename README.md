@@ -36,7 +36,7 @@ The project follows a Software-in-the-Loop (SIL) approach.
 ![DriveGuard dashboard](docs/images/dashboard.png)
 
 [Getting started](#getting-started) ·
-[Run a demonstration](#reproducing-an-overcurrent-fault) ·
+[Live demonstration](#live-demonstration) ·
 [Software architecture](#software-architecture) ·
 [Quick commands](#quick-command-reference)
 
@@ -122,6 +122,96 @@ py -m venv .venv
 .venv\Scripts\activate
 python -m pip install -r dashboard/requirements.txt
 ```
+
+## Live demonstration
+
+After [setting up both builds and Python](#getting-started), open Windows Command Prompt in the repository root. Run each block separately.
+
+### 1. Replay normal operation and an overcurrent fault
+
+Each tick, `DriveRuntime` reads one sample from the simulator or a CSV replay.
+`FaultDetector` checks the thresholds, `FaultManager` records new events,
+and the controller enters `Faulted` if a fault is active.
+
+```cmd
+.\build\driveguard.exe scenarios\normal.csv
+.\build\driveguard.exe scenarios\overcurrent.csv
+ctest --test-dir build -R DG_002 --output-on-failure
+```
+
+The first run ends with zero events. The second prints
+`FAULT,3,Overcurrent,45,60,1500`. Current drops to zero at tick 4.
+The runner shows the measurements, while [DG_002](tests/RegressionTests.cpp)
+verifies that the drive still ends in `Faulted`. Recovery requires a reset followed by a separate start command.
+
+### 2. Inject a fault at the exact threshold
+
+Keep temperature and speed constant. Raise the current from 49 A to 50 A
+in a temporary CSV, then drop it to zero.
+
+```cmd
+set "DG_DEMO=%TEMP%\driveguard-%RANDOM%-%RANDOM%.csv"
+> "%DG_DEMO%" echo temperatureC,currentA,speedRpm
+>> "%DG_DEMO%" echo 45,49,1500
+>> "%DG_DEMO%" echo 45,50,1500
+>> "%DG_DEMO%" echo 45,0,1500
+.\build\driveguard.exe "%DG_DEMO%"
+del "%DG_DEMO%"
+```
+
+Expect exactly one event, `FAULT,2,Overcurrent,45,50,1500`.
+Changing `>=` to `>` would miss this fault even though the 60 A scenario would still pass.
+
+### 3. Replay the same overcurrent scenario on two threads
+
+```cmd
+.\build\driveguard_threaded.exe scenarios\overcurrent.csv
+```
+
+Look for ticks 1–5 in order and one fault. The producer runs the drive
+logic and pushes samples into a 64-slot FIFO. A mutex protects the queue.
+Condition variables let the consumer wait for data and the producer wait
+for space. Closing the queue wakes waiting threads so the consumer can
+drain the remaining samples before exiting.
+
+### 4. Measure execution time
+
+```cmd
+.\build-release\driveguard_benchmark.exe
+```
+
+The benchmark times `runtime.step()` across 500 simulated runs of 20 steps.
+Compare the average with the maximum and count the cycles over 10 µs.
+Host scheduling affects the results, and the timed section excludes queue
+transfer and hardware I/O. The largest observed value cannot establish a
+worst-case execution time on a real drive.
+
+### 5. Inspect the event visually
+
+```cmd
+.venv\Scripts\activate
+python tools\validate.py
+python -m streamlit run dashboard\app.py
+```
+
+In [Overview](http://localhost:8501), choose `overcurrent.csv` and **Current**.
+Move from tick 2 to tick 3 to show the jump from 20 A to 60 A.
+Open **Validation** for test results and **Performance** for timing data.
+
+**Moving to hardware.** I would implement `ItelemetrySource` for timestamped
+sensor readings, check for stale or invalid samples and prevent a full logging
+queue from blocking the control loop. On a hardware-in-the-loop bench,
+I would replay the same faults and measure the delay from sensor input
+to protection output on the target.
+
+### 6. Show a regression caught by CI
+
+Open [PR #1](https://github.com/Anisbk00/DriveGuard/pull/1) and compare the
+[failed run](https://github.com/Anisbk00/DriveGuard/actions/runs/52977571289)
+with the [passing run](https://github.com/Anisbk00/DriveGuard/actions/runs/52977960871).
+Changing `>=` to `>` delayed the temperature fault from tick 4 (75 °C)
+to tick 5 (85 °C). Checking the exact tick caught a bug that counting
+faults alone would have missed.
 
 ## Reproducing an overcurrent fault
 
