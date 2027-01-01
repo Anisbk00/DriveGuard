@@ -16,9 +16,15 @@ int main(int argc,char* argv[]){
         return 1;
     }
 
-    auto sceanrio=ScenarioLoader::load(argv[1]);
-    DriveRuntime runtime(make_unique<ScenarioSource>(sceanrio));
-    TelemetryQueue queue;
+    auto scenario=ScenarioLoader::load(argv[1]);
+
+    const size_t totalSteps=scenario.size();
+
+    DriveRuntime runtime(make_unique<ScenarioSource>(move(scenario)));
+    
+
+    TelemetryQueue queue(64);
+
     if (!runtime.start()) {
         cerr<< "Cannot start drive\n";
         return 1;
@@ -36,10 +42,12 @@ int main(int argc,char* argv[]){
         };
     });
 
-    thread producer([&queue,&runtime,&sceanrio](){
-        for(size_t i=0;i<sceanrio.size();i++){
+    thread producer([&queue,&runtime,totalSteps](){
+        for(size_t i=0;i<totalSteps;i++){
             runtime.step();
-            queue.push(runtime.getTelemetry());
+            if (!queue.push(runtime.getTelemetry())){
+                break;
+            };
         };
         queue.close();
     });

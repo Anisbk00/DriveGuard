@@ -43,7 +43,15 @@ target_link_libraries(driveguard_tests PRIVATE driveguard_core GTest::gtest_main
 
 include(GoogleTest)
 
-gtest_discover_tests(driveguard_tests WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+gtest_discover_tests(
+    driveguard_tests
+
+    WORKING_DIRECTORY
+        ${CMAKE_CURRENT_SOURCE_DIR}
+
+    PROPERTIES
+        TIMEOUT 15
+)
 
 find_package(Threads REQUIRED)
 target_link_libraries(driveguard_core PUBLIC Threads::Threads)
